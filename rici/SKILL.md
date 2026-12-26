@@ -77,6 +77,25 @@ curl -s "$API_URL/query/JOB_ID_HIER_EINSETZEN" \
 - `error`: Es gab ein Problem. Gib die Fehlermeldung aus dem Feld `error` an den User weiter.
 - `done`: Die Recherche ist abgeschlossen! Das fertige Ergebnis findest du im Feld `result`.
 
+### Folgefrage zu einer abgeschlossenen Recherche
+
+Merke dir pro Gespräch die zurückgegebene `conversation_id` und die `job_id` des letzten abgeschlossenen Recherche-Laufs. Sende Folgefragen mit derselben Identität wie die Ursprungsfrage. RICI kann den Vorlauf über die `conversation_id` selbst auflösen. Bei älteren Läufen dient `prior_job_id` als Rückfall. Der Server prüft die Zugehörigkeit. Übermittle als `query` nur die neue Frage; RICI lädt den gespeicherten Kontext selbst.
+
+`GET /auth/session` zeigt `followup_supported` und `followup_triage_supported`. Bei aktiviertem Multiturn ist nur das erste Flag gesetzt. Schicke die Folgefrage dann direkt per `POST /query` mit Polling, z. B.:
+
+```json
+{"query":"FOLGEFRAGE","poll":true,"conversation_id":"GESPEICHERTE_CONVERSATION_ID","prior_job_id":"ab12cd34","followup_mode":"auto"}
+```
+
+Ersetze beide IDs durch die tatsächlichen Rückgabewerte. Poll wie in Schritt B. Liefert der Agent einen Vorschlag für eine zusätzliche Recherche (`multiturn_proposal`), zeige ihn dem Nutzer. Nach Bestätigung sende dieselbe Frage und dieselben Gesprächs- und Vorlauf-IDs erneut, ergänzt um `multiturn_confirm: true` und die zurückgegebene `proposal_id`. Für ein neues Thema beginne einen frischen Gesprächsfaden.
+
+Wenn auch `followup_triage_supported` gesetzt ist, steht der ältere Zweischritt zur Verfügung:
+
+1. `POST /query/followup/triage` mit `message`, `prior_job_id` und derselben `conversation_id`. Die Antwort enthält `verdict`, `offer_rerun` und gegebenenfalls `proposal_id` und `rewritten_query_preview`.
+2. Verwende bei der bestätigten `POST /query`-Anfrage den passenden `followup_mode`: `reanswer` für eine neue Antwort aus den vorhandenen Belegen, `retrieval` für eine neue Recherche mit Kontext, `off` für eine eigenständige Frage. `auto` überlässt die Auswahl RICI. Für einen bestätigten Vorschlag übernimm dessen `proposal_id` mit der ursprünglichen Folgefrage. Der Vorschlag ist an Identität, Nachricht und Vorlauf gebunden und einmal verwendbar.
+
+`reusable_chunks` im Ergebnis eines abgeschlossenen Laufs zeigt, ob Belege zur Wiederverwendung vorhanden sind. Behandle fehlenden oder unbrauchbaren Kontext als solchen. Die Ausgaberegeln unten gelten auch für Folgeantworten.
+
 ## 3. Ausgabe an den User (PFLICHT)
 
 Wenn der Status `done` ist, erhältst du im Feld `result` folgende Daten:
