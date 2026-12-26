@@ -87,7 +87,7 @@ Merke dir pro Gespräch die zurückgegebene `conversation_id` und die `job_id` d
 {"query":"FOLGEFRAGE","poll":true,"conversation_id":"GESPEICHERTE_CONVERSATION_ID","prior_job_id":"ab12cd34","followup_mode":"auto"}
 ```
 
-Ersetze beide IDs durch die tatsächlichen Rückgabewerte. Poll wie in Schritt B. Liefert der Agent einen Vorschlag für eine zusätzliche Recherche (`multiturn_proposal`), zeige ihn dem Nutzer. Nach Bestätigung sende dieselbe Frage und dieselben Gesprächs- und Vorlauf-IDs erneut, ergänzt um `multiturn_confirm: true` und die zurückgegebene `proposal_id`. Für ein neues Thema beginne einen frischen Gesprächsfaden.
+Ersetze beide IDs durch die tatsächlichen Rückgabewerte. Poll wie in Schritt B. Liefert der Agent einen Vorschlag für eine zusätzliche Recherche (`multiturn_proposal`), zeige ihn dem Nutzer. Nach Bestätigung sende dieselbe Frage und dieselben Gesprächs- und Vorlauf-IDs erneut, ergänzt um `multiturn_confirm: true` und um `proposal_id` mit dem Wert aus `result.proposal.proposal_id`. Für ein neues Thema beginne einen frischen Gesprächsfaden.
 
 Wenn auch `followup_triage_supported` gesetzt ist, steht der ältere Zweischritt zur Verfügung:
 
